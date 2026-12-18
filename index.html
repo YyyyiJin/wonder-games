@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e3a072">
+<meta name="theme-color" content="#c9a27c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>好奇游戏盒</title>
 <meta name="claude:search" content="一个按年龄段挑选线下儿童游戏的互动页面。先选 2–3、4–5、6–8 或 9–12 岁，看这个年龄的发展特征，再按人数、能力、类型和来源筛选游戏卡片，也可以随机抽一个。收录原创方案、童年经典游戏、家长分享、育儿书和手工活动，像一本可筛选的亲子游戏手册。">
@@ -13,7 +13,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f6eee2,#1f1914);--ink:light-dark(#3b2c22,#f1e6d8);--mute:light-dark(#7c6a5b,#bba893);
 --card:light-dark(#fffaf2,#2a221b);--line:light-dark(#e4d3bd,#45382c);
---acc:#e3a072}
+--acc:#c9a27c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
@@ -229,7 +229,7 @@ siegel:['西格尔《全脑教养法》','https://book.douban.com/subject/269492
 nelsen:['尼尔森《正面管教》','https://book.douban.com/subject/3420606/'],
 eri:['毕生发展教材','https://courses.lumenlearning.com/wm-lifespandevelopment/chapter/erikson-and-psychosocial-theory/']};
 const AGES=[
-{k:'a1',mo:'24–47 个月',lo:2,hi:3,label:'2–3 岁',sub:'爱自己做主',col:'#ecc27e',sh:'#b5793f',h:44,
+{k:'a1',mo:'24–47 个月',lo:2,hi:3,label:'2–3 岁',sub:'爱自己做主',col:'#c9a27c',sh:'#b5793f',h:44,
  piaget:['前运算阶段（约 2–7 岁）','会用符号和语言做假装游戏，但还不能做逻辑运算，看问题以自我为中心','pia'],
  erikson:['自主 vs 羞怯怀疑（约 1–3 岁）','在很多事情上发展独立感，想自己来','eri'],
  d:{'身体运动':[['2 岁能轻松地跑、踢球、双脚跳离地面，开始双脚交替上下台阶','aap'],['2 岁能用 6 块积木搭高塔，能拧开瓶盖','aap'],['3 岁能单脚站立 5 秒，上下楼梯不用扶，会用儿童剪刀','aap']],
@@ -237,7 +237,7 @@ const AGES=[
  '语言':[['2 岁能说约 50 个词，用 4–5 个词组成句子，能说出自己的名字、年龄','aap'],['3 岁能讲故事，陌生人大约能听懂 75%','aap'],['3 岁会问「谁、什么、哪里、为什么」','c3']],
  '社会情绪':[['2 岁喜欢模仿大人，多在别的孩子旁边各玩各的，开始能轮流','aap'],['3 岁能和别的孩子合作、分享，在游戏里扮演「爸爸」「妈妈」','aap'],['3 岁常把不熟悉的形象想象成怪兽','aap'],['大人离开后（如送托时）10 分钟内能平静下来','c3']]},
  tip:[['两岁及以下，先对孩子的不开心表示同情，再转移注意力，通常最有效','blaine'],['分享要靠大人示范，不要因为孩子不肯分享而惩罚他','blaine'],['多给孩子和别的孩子一起玩的机会，一开始玩伴控制在 2–3 个','aap'],['2–5 岁每天屏幕时间不超过 1 小时，只看高质量节目','aap']]},
-{k:'a2',mo:'48–71 个月',lo:4,hi:5,label:'4–5 岁',sub:'爱假装游戏',col:'#e3a072',sh:'#a85d3e',h:60,
+{k:'a2',mo:'48–71 个月',lo:4,hi:5,label:'4–5 岁',sub:'爱假装游戏',col:'#c9a27c',sh:'#a85d3e',h:60,
  piaget:['前运算阶段（约 2–7 岁）','假装游戏丰富，但还不理解守恒，比较以自我为中心','pia'],
  erikson:['主动 vs 内疚（约 3–6 岁）','喜欢主动发起活动，失败或越界时可能感到内疚','eri'],
  d:{'身体运动':[['能单脚站立 10 秒以上，会跳着前进、翻跟头、自己荡秋千','aap'],['能单脚连续向前跳 5 米左右，能连续自抛自接球','moe'],['能画三角形，画出至少有 3 个身体部位的人，能扣中等大小的纽扣','aap']],
@@ -245,7 +245,7 @@ const AGES=[
  '语言':[['能凭记忆讲出故事的部分内容，讲更长的故事','aap'],['陌生人能完全听懂他说的话，能说出自己的名字和住址','aap'],['能基本完整地讲述自己的所见所闻和经历','moe']],
  '社会情绪':[['想让朋友高兴、想和朋友一样，更可能遵守规矩','aap'],['道德观仍很简单，看重后果而不是意图，需要学着区分意外犯错和故意犯错','aap'],['能分清想象和现实，有时很难带、有时很乖','aap'],['对大家都喜欢的东西能轮流、分享','moe']]},
  tip:[['情绪先接住：全神贯注地听，说出孩子的感受，用幻想的方式实现他的愿望','faber'],['玩超级英雄游戏前先定规则：不能伤人，轮流演好人和坏人，想停可以随时退出','blaine'],['孩子说话时，蹲下来和他视线齐平，用眼睛和耳朵一起听','blaine'],['2–5 岁每天屏幕时间不超过 1 小时','aap']]},
-{k:'a3',mo:'72–107 个月',lo:6,hi:8,label:'6–8 岁',sub:'想把事做好',col:'#d48a6e',sh:'#8f5a4a',h:76,
+{k:'a3',mo:'72–107 个月',lo:6,hi:8,label:'6–8 岁',sub:'想把事做好',col:'#c9a27c',sh:'#8f5a4a',h:76,
  piaget:['约 7 岁进入具体运算阶段（约 7–11 岁）','能对具体事物做逻辑推理和数学运算，理解守恒和可逆','pia'],
  erikson:['勤奋 vs 自卑（约 7–12 岁）','觉得自己能干就建立自信，否则容易产生自卑感','eri'],
  d:{'身体运动':[['能自己穿衣、系鞋带，更容易只用双手接住球','c68'],['会跳绳、骑自行车，喜欢画画','chop']],
