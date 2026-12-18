@@ -42,6 +42,8 @@ section{padding:28px 0}
 .dom h3{font-size:20px;margin-bottom:4px;color:light-dark(#9a5a3a,#e7b48d)}
 .dom ul{margin:0;padding-left:1.1em}
 .tip{grid-column:1/-1;background:var(--acc);color:#3b2c22;border-radius:14px;padding:12px 14px}
+.tag{font-size:12px;white-space:nowrap;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:2px}
+.tip small{font-size:13px;opacity:.8}
 .tip b{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:20px}
 .filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
@@ -68,6 +70,18 @@ section{padding:28px 0}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
 footer ul{padding-left:1.1em}
+.refs{padding:28px 0;border-top:1px solid var(--line)}
+.refs h2{font-size:clamp(26px,4vw,36px)}
+.refs h3{font-size:22px;margin:22px 0 4px}
+.refs>.wrap>p{color:var(--mute);margin:6px 0 0;font-size:15px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.r a.t{font-weight:700;font-size:16px;text-decoration:none;border-bottom:1.5px solid var(--acc);align-self:start}
+.r .t{font-weight:700;font-size:16px}
+.r .lv{font-size:13px;display:inline-block;border-radius:6px;padding:1px 8px;background:var(--acc);color:#3b2c22;align-self:start}
+.r dl{margin:0;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 8px;font-size:14px}
+.r dt{color:var(--mute)}.r dd{margin:0}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 #ftoggle{display:none}
 @media(max-width:760px){.dev{grid-template-columns:minmax(0,1fr)}.domains{grid-template-columns:minmax(0,1fr)}
 header .wrap{padding-top:16px}header p{font-size:15px}.ages{gap:6px}.age{padding:8px 2px 10px}.age span{font-size:12px}
@@ -120,48 +134,68 @@ section{padding:20px 0}.dom{padding:10px 12px}
 <div class="empty" id="empty" hidden>没有符合条件的游戏，试试少选几个筛选条件。</div>
 </main>
 
+<section class="refs" id="refs">
+<div class="wrap">
+<h2>资料来源</h2>
+<p>这个页面用到的每一个来源，标明它是什么机构或作者、在领域里的地位，以及从中摘取了什么。「地位」一栏是按机构性质做的判断，供你衡量可信度。</p>
+<div class="rgrid" id="usedList"></div>
+<h3>值得长期参考的权威资源</h3>
+<p>从育儿和儿童发展的角度，下面这些是中国、美国和国际上比较靠谱的官方机构、学术机构和专业组织，想深入了解或遇到具体问题时可以查。</p>
+<div id="recList"></div>
+</div>
+</section>
 <footer>
 <div class="wrap">
-<p>发展特征依据皮亚杰认知发展阶段、埃里克森心理社会发展阶段和美国 CDC 发展里程碑整理，每个孩子的节奏都不同，这里是大致范围，不是标准答案。游戏的适合年龄多为按难度估计。</p>
-<p>来源</p>
-<ul id="srcList"></ul>
+<p>发展特征的每一条都标了出处，点标签可以看原文。里程碑是多数孩子在这个年龄能做到的事，每个孩子的节奏不同，不是考核标准。游戏的适合年龄多为按难度估计。如果孩子出现持续的情绪困扰、退缩或发育明显落后，请咨询儿科医生或有资质的儿童心理专业人员。</p>
 </div>
 </footer>
 
 <script>
 {
+const DS={
+c2:['CDC 2 岁','https://www.cdc.gov/act-early/milestones/2-years.html'],
+c3:['CDC 3 岁','https://www.cdc.gov/act-early/milestones/3-years.html'],
+c4:['CDC 4 岁','https://www.cdc.gov/act-early/milestones/4-years.html'],
+c5:['CDC 5 岁','https://www.cdc.gov/act-early/milestones/5-years.html'],
+c68:['CDC 6–8 岁','https://stacks.cdc.gov/view/cdc/155268/cdc_155268_DS1.pdf'],
+c911:['CDC 9–11 岁','https://stacks.cdc.gov/view/cdc/155269/cdc_155269_DS1.pdf'],
+moe:['教育部指南','https://m.bj.bendibao.com/edu/258921.html'],
+mlp:['MedlinePlus','https://medlineplus.gov/ency/article/002017.htm'],
+chop:['费城儿童医院','https://www.chop.edu/conditions-diseases/growing-child-school-age-6-12-years'],
+pia:['心理学导论教材','https://courses.lumenlearning.com/suny-intropsychmaster/chapter/lifespan-theories-cognitive-development/'],
+eri:['毕生发展教材','https://courses.lumenlearning.com/wm-lifespandevelopment/chapter/erikson-and-psychosocial-theory/']};
 const AGES=[
 {k:'a1',lo:2,hi:3,label:'2–3 岁',sub:'我自己来',col:'#ecc27e',sh:'#b5793f',h:44,
- piaget:['前运算阶段早期','开始用一个东西代表另一个东西，假装游戏萌芽'],
- erikson:['自主 vs 羞怯怀疑','想自己做主，最常说「不」和「我自己来」'],
- d:{'身体运动':['会跑、踢球、扶着上下楼梯','开始双脚跳，能搭 4–6 块积木','会涂鸦、翻书页'],
- '认知':['能按颜色、形状配对','喜欢藏起来又找到的游戏','对因果好奇：按一下就有反应'],
- '语言':['2 岁约 50 个词，说两个词的短句','3 岁能说 3 个词以上的句子','能听懂两步指令'],
- '社会情绪':['和同伴多是「平行游戏」，各玩各的','离开大人会焦虑','情绪来得快去得快，还难自己平复']},
+ piaget:['前运算阶段（约 2–7 岁）','会用符号和语言做假装游戏，但还不能做逻辑运算，看问题以自我为中心','pia'],
+ erikson:['自主 vs 羞怯怀疑（约 1–3 岁）','在很多事情上发展独立感，想自己来','eri'],
+ d:{'身体运动':[['会踢球、会跑，能走上几级台阶','c2'],['会用勺子吃饭','c2'],['能串大珠子，会用叉子，能自己穿宽松的裤子或外套','c3']],
+ '认知':[['一只手拿着东西，另一只手操作，比如拿着盒子打开盖子','c2'],['会同时玩几个玩具，比如把玩具食物放在玩具盘子上','c2'],['大人示范后能画一个圆','c3']],
+ '语言':[['至少能把两个词连在一起说，比如「还要奶」','c2'],['能和大人来回对话至少两轮','c3'],['会问「谁、什么、哪里、为什么」','c3']],
+ '社会情绪':[['会注意到别人受伤或难过，比如停下来或露出难过的样子','c2'],['大人离开后（如送托时）10 分钟内能平静下来','c3'],['会注意到别的孩子，并加入一起玩','c3']]},
  tip:'给有限的选择（「穿红的还是蓝的」），同一个游戏重复很多遍，大人始终在旁边。'},
 {k:'a2',lo:4,hi:5,label:'4–5 岁',sub:'我可以假装',col:'#e3a072',sh:'#a85d3e',h:60,
- piaget:['前运算阶段','象征思维活跃，看问题以自我为中心'],
- erikson:['主动 vs 内疚','想发起、想计划，也会担心「做错了」'],
- d:{'身体运动':['单脚跳、接住大球','会用剪刀、画出有头有身体的人','能扣扣子'],
- '认知':['能数到 10 以上，认识一些数字','开始分清真的和假的','知道「先、后」的顺序'],
- '语言':['能讲一个有开头结尾的小故事','喜欢问「为什么」','会用「因为、所以」'],
- '社会情绪':['开始和同伴合作玩，喜欢角色扮演','能说出开心、生气、害怕、难过','学着轮流和等待']},
+ piaget:['前运算阶段（约 2–7 岁）','假装游戏丰富，但还不理解守恒，比较以自我为中心','pia'],
+ erikson:['主动 vs 内疚（约 3–6 岁）','喜欢主动发起活动，失败或越界时可能感到内疚','eri'],
+ d:{'身体运动':[['大多数时候能接住大球，用手指而不是拳头握笔','c4'],['能单脚跳','c5'],['能单脚连续向前跳 5 米左右，能连续自抛自接球','moe']],
+ '认知':[['能说出几种颜色，画人有三个以上身体部位','c4'],['能数到 10；做讲故事、手工这类活动时注意力能维持 5–10 分钟','c5'],['能通过动手理解「5 比 4 多 1」「2 和 3 合起来是 5」','moe']],
+ '语言':[['能说四个词以上的句子，能讲一件当天发生的事','c4'],['能讲一个至少有两个情节的故事，能来回对话三轮以上','c5'],['能基本完整地讲述自己的所见所闻和经历','moe']],
+ '社会情绪':[['玩的时候会假装成别的角色，比如老师、超人、小狗；会安慰难过的人','c4'],['和小朋友玩游戏时能遵守规则、轮流','c5'],['对大家都喜欢的东西能轮流、分享','moe']]},
  tip:'多玩假装游戏，孩子演到害怕、生气时别打断，用旁白回应角色的感受。'},
 {k:'a3',lo:6,hi:8,label:'6–8 岁',sub:'我想做好',col:'#d48a6e',sh:'#8f5a4a',h:76,
- piaget:['进入具体运算阶段（约 7 岁）','能理解守恒，用具体事物做逻辑推理'],
- erikson:['勤奋 vs 自卑','想把事情做好、被认可，害怕比别人差'],
- d:{'身体运动':['会跳绳、骑自行车','手工和写字更精细','体力和协调明显变好'],
- '认知':['会加减法，开始理解乘法','能按规则玩，会做简单计划','注意力能维持 15–30 分钟'],
- '语言':['开始独立阅读和写字','爱讲笑话、玩文字游戏','能描述自己的想法和理由'],
- '社会情绪':['非常在意输赢和公平','开始有固定的好朋友','对失败和批评敏感']},
+ piaget:['约 7 岁进入具体运算阶段（约 7–11 岁）','能对具体事物做逻辑推理和数学运算，理解守恒和可逆','pia'],
+ erikson:['勤奋 vs 自卑（约 7–12 岁）','觉得自己能干就建立自信，否则容易产生自卑感','eri'],
+ d:{'身体运动':[['能自己穿衣、系鞋带，更容易只用双手接住球','c68'],['会跳绳、骑自行车，喜欢画画','chop']],
+ '认知':[['心智能力发展很快','c68'],['理解数的概念，会看时间，能按三步指令做事','chop'],['6 岁注意力约能维持 15 分钟','mlp'],['能通过实物操作进行 10 以内的加减运算（5–6 岁）','moe']],
+ '语言':[['更会描述自己的经历，谈论想法和感受','c68'],['早期学龄儿童用 5–7 个词的简单完整句子','mlp']],
+ '社会情绪':[['对父母家人表现出更多独立，开始想未来','c68'],['更重视友谊和团队合作，希望被朋友喜欢和接纳','c68'],['关注点从自己慢慢转向关心别人','c68'],['和同伴冲突时能自己协商解决（5–6 岁）','moe']]},
  tip:'多用合作模式，让大家一起对抗游戏本身；输了时帮孩子说出「我很失望」。'},
 {k:'a4',lo:9,hi:12,label:'9–12 岁',sub:'我是谁',col:'#c9a27c',sh:'#7d6450',h:92,
- piaget:['具体运算后期，形式运算萌芽（约 11 岁起）','开始能想假设的、抽象的问题'],
- erikson:['勤奋 vs 自卑，走向自我认同','能力感和同伴评价决定自信'],
- d:{'身体运动':['力量和耐力增长，喜欢技能型运动','精细动作接近成人','青春期身体变化开始'],
- '认知':['会乘除、分数、比例','能用策略、排除法推理','能规划多步骤的任务'],
- '语言':['能辩论、说服别人','会写有结构的故事','开始用语言开玩笑和讽刺'],
- '社会情绪':['同伴认同变得最重要','有小团体，在意面子','自我意识强，情绪更内敛']},
+ piaget:['具体运算阶段，约 11–12 岁起进入形式运算','开始能处理抽象概念和假设问题','pia'],
+ erikson:['勤奋 vs 自卑（约 7–12 岁），之后进入自我认同阶段','能力感影响自信，12 岁起开始探索「我是谁」','eri'],
+ d:{'身体运动':[['动作流畅有力，但协调、耐力、平衡的个体差异很大','mlp'],['会用锤子、螺丝刀这类工具（8–9 岁）','chop'],['青春期开始的时间差异很大','mlp']],
+ '认知':[['学业变难，更能理解别人的视角，注意力更持久','c911'],['理解分数和空间概念，喜欢收集东西（8–9 岁）','chop'],['到 9 岁注意力约能维持 1 小时','mlp']],
+ '语言':[['到 10 岁大多能按连续 5 个指令做事','mlp'],['会写故事，阅读能力好（10–12 岁）','chop']],
+ '社会情绪':[['友谊更复杂、对情绪更重要，同伴压力增加','c911'],['临近青春期，更在意自己的身体，身体形象问题可能出现','c911'],['需要学会面对失败和挫折，同时不丢掉自尊','mlp'],['好朋友非常重要，仍然喜欢和尊重父母（10–12 岁）','chop']]},
  tip:'让孩子参与定规则、设计关卡、当队长，自主权比游戏本身更有吸引力。'}];
 
 const PEOPLE=[['1','单人',1,1],['2','亲子两人',2,2],['3','小组 3–6 人',3,6],['7','大团体 7 人+',7,99]];
@@ -257,6 +291,53 @@ const G=[
 ['善意彩绘石头',['手工','情绪'],4,12,1,8,['精细动作','情绪'],'在石头上画画、写一句鼓励的话，放在公园送给陌生人。','让孩子体验自己能让别人开心。','h','doc']
 ];
 
+
+// [名称, 链接或空, 类型, 学术/领域地位, 本页摘取的内容]
+const USED=[
+['分年龄段儿童游戏设计方案（本项目文档）','https://claude.ai/artifact/ADo6jnKXrKrx2ALcPa1fCL','原创','本项目自己写的方案，依据游戏治疗和发展心理学的通用原则设计，不是外部出版物','13 个原创游戏、「成长岛探险队」框架，以及黏土情绪小人、冷静瓶、自制乐队等手工'],
+['美国 CDC「Learn the Signs. Act Early.」2–5 岁里程碑','https://www.cdc.gov/act-early/milestones/index.html','官方机构','美国疾病控制与预防中心的官方项目，给家长追踪 0–5 岁发育用','2–5 岁身体运动、认知、语言、社会情绪的各条里程碑'],
+['美国 CDC「积极育儿提示」6–8 岁、9–11 岁','https://stacks.cdc.gov/view/cdc/155268/cdc_155268_DS1.pdf','官方机构','CDC 国家出生缺陷与发育障碍中心发布的家长资料，收录于 CDC 官方文献库','6–8 岁、9–12 岁的社会情绪变化和思维学习特点'],
+['教育部《3-6岁儿童学习与发展指南》（2012）','https://m.bj.bendibao.com/edu/258921.html','国家文件','教育部印发的学前教育指导文件，全国幼儿园普遍依据；链接为北京本地宝转载的全文','4–6 岁单脚跳、抛接球、讲述、轮流分享、协商、数量关系和 10 以内加减的典型表现'],
+['MedlinePlus：学龄儿童发展','https://medlineplus.gov/ency/article/002017.htm','官方机构','美国国立卫生研究院下属国家医学图书馆的健康百科','6–12 岁的动作、语言、注意力时长和社会情绪特点'],
+['费城儿童医院：学龄儿童的成长（6–12 岁）','https://www.chop.edu/conditions-diseases/growing-child-school-age-6-12-years','顶尖儿童医院','美国历史最悠久、排名靠前的儿童专科医院之一','6–12 岁分年龄的能力：跳绳骑车、三步指令、分数、写故事、友谊'],
+['皮亚杰认知发展阶段（开放教材《心理学导论》）','https://courses.lumenlearning.com/suny-intropsychmaster/chapter/lifespan-theories-cognitive-development/','大学教材','纽约州立大学使用的开放教材，内容取自 OpenStax；皮亚杰理论是发展心理学最经典的理论之一','前运算、具体运算、形式运算三个阶段的年龄和特点'],
+['埃里克森心理社会发展阶段（开放教材《毕生发展》）','https://courses.lumenlearning.com/wm-lifespandevelopment/chapter/erikson-and-psychosocial-theory/','大学教材','Lumen Learning 的大学开放教材；埃里克森八阶段理论是发展心理学经典内容','自主、主动、勤奋、自我认同各阶段的年龄和任务'],
+['《游戏力》作者 Lawrence Cohen：打闹游戏的规则','https://psychologytoday.com/ie/blog/playful-parenting/202303/larrys-rules-of-roughhousing','专业作者','Lawrence Cohen 是心理学博士、执业心理学家，《游戏力》（Playful Parenting）是亲子游戏领域流传很广的经典育儿书；文章发表在 Psychology Today 专栏','打闹游戏的 10 条规则，用于「倒地游戏」「孩子赢的枕头大战」「规则清楚的打闹」'],
+['《游戏力》要点（Blinkist）','https://www.blinkist.com/books/playful-parenting-en','二手摘要','商业图书摘要服务，是对原书的概括，不是原文','「特别时光」「跟随孩子主导」和角色反转的思路，用于「特别时光」「笨拙的大人」'],
+['《优势教养》（莉·沃特斯）','https://book.douban.com/subject/30419553/','专业作者','作者是墨尔本大学心理学教授、该校积极心理学中心创始主任；书的英文原名 The Strength Switch','「发现并培养孩子优势」的思路，我据此设计了优势侦探、优势开关、优势卡寻宝'],
+['PBS Kids Utah：怎么折东西南北','https://pbsutah.org/blogs/pbs-kids-utah/how-to-fold-a-paper-fortune-teller','公共媒体','美国公共电视网 PBS 在犹他州的地方台，儿童教育内容口碑好','东西南北的折法和玩法'],
+['新墨西哥大学：纸盘面具教案','https://laii.unm.edu/resources/k-5paper-plate-masks.resized.pdf','高校教学资源','新墨西哥大学拉美与伊比利亚研究所为幼儿园到 5 年级老师提供的教案','纸盘面具的材料和步骤；情绪面具的版本更适合小学高年级'],
+['Janet Lansbury：Family Games Your Kids Will Love','https://www.janetlansbury.com/2024/07/family-games-your-kids-will-love/','育儿作者','美国知名育儿作家和播客主持人，推广 RIE 尊重式育儿；博客是个人经验和读者分享，不是学术研究','沙丁鱼（反向捉迷藏）、折纸接力画、你演我猜'],
+['什么值得买：28 个居家亲子游戏','https://post.smzdm.com/p/a5kq8wo7/','社区分享','消费社区里家长写的经验帖，非学术，胜在真实好上手','枕头大战、顶牛牛、抢袜子、挣脱拥抱、魔法互换、小卖部、猜数字、大西瓜小西瓜等'],
+['买购网：80 后童年游戏','https://m.maigoo.com/top/389807.html','资讯汇总','商业资讯排行网站的怀旧内容汇总，非学术','丢手绢、斗鸡、跳皮筋、抓石子、摔纸「宝」、跳房子、摸瞎子等的玩法'],
+['Melissa & Doug：30 个童年游戏','https://www.melissaanddoug.com/blogs/living-playfully/melissa-doug-30-best-childhood-games-to-share-with-kids-today','品牌博客','美国玩具品牌的博客，只列了游戏名，没有玩法','捉迷藏、拍手歌、翻花绳、打弹珠、地板是岩浆、纸箱城堡等游戏名单'],
+['按常见玩法整理','','无出处','没有找到对应网页，是按大家熟悉的玩法写的','丢沙包、纸风车、树叶尾巴、树叶标签']];
+
+// [地区, [[名称, 链接, 学术/领域地位, 适合查什么]]]
+const REC=[
+['中国',[
+['教育部《3-6岁儿童学习与发展指南》（2012）','https://www.sz.gov.cn/ztfw/jyly/wyw/ywzsk/content/post_10365902.html','国家教育部发布的学前教育指导文件，全国幼儿园普遍以它为依据（链接为深圳市政府网的解读）','3–6 岁在健康、语言、社会、科学、艺术五个领域的年龄目标'],
+['国家卫健委《3岁以下婴幼儿健康养育照护指南（试行）》（2022）','https://www.gov.cn/zhengce/2022-12/01/content_5729780.htm','国家卫生健康委员会的官方指南（链接为中国政府网的文件解读）','0–3 岁的回应性照护、早期学习、游戏和屏幕使用建议']]],
+['美国',[
+['CDC「Learn the Signs. Act Early.」','https://www.cdc.gov/act-early/','美国疾病控制与预防中心的官方项目','0–5 岁发育里程碑清单、什么情况下要找医生'],
+['HealthyChildren.org（美国儿科学会）','https://www.healthychildren.org/','美国儿科学会（AAP）面向家长的官方网站，AAP 是美国最主要的儿科医生专业组织','健康、睡眠、屏幕时间、发育等医学类问题'],
+['哈佛大学儿童发展中心','https://developingchild.harvard.edu/','哈佛大学的研究中心，早期儿童发展科学领域的标杆机构，「服务与回应」「执行功能」等概念广为引用','大脑发育、压力、执行功能等研究的通俗解读'],
+['ZERO TO THREE','https://www.zerotothree.org/','美国 0–3 岁领域最知名的非营利机构，兼做研究、培训和政策倡导','婴幼儿情绪、依恋、早期游戏'],
+['NAEYC（美国幼儿教育协会）','https://www.naeyc.org/','美国规模最大的幼教专业组织，负责幼儿园认证，覆盖 0–8 岁','游戏化学习、适宜发展的教育实践'],
+['Child Mind Institute','https://childmind.org/','专注儿童心理健康的独立非营利机构，有临床团队','焦虑、注意力、情绪问题的家长指南'],
+['Association for Play Therapy（游戏治疗协会）','https://www.a4pt.org/','美国游戏治疗的专业学会，成立于 1982 年，颁发注册游戏治疗师（RPT）认证','了解游戏治疗、查找有资质的游戏治疗师']]],
+['国际',[
+['UNICEF Parenting（联合国儿童基金会）','https://www.unicef.org/parenting','联合国儿童基金会面向家长的官方频道','分年龄的养育建议、游戏和情绪话题'],
+['养育照护框架 Nurturing Care','https://nurturing-care.org/','由世界卫生组织、联合国儿童基金会和世界银行共同发起','国际公认的早期发展五要素：健康、营养、安全、回应性照护、早期学习'],
+['Parenting for Lifelong Health（世卫组织）','https://www.who.int/teams/social-determinants-of-health/parenting-for-lifelong-health','世界卫生组织和合作方开发的免费循证育儿课程','用游戏和正面方式减少冲突、建立亲子关系'],
+['Raising Children Network（澳大利亚）','https://raisingchildren.net.au/','澳大利亚政府支持，默多克儿童研究所、皇家儿童医院等参与','内容全、分年龄的育儿百科，有中文以外多语言'],
+['乐高基金会','https://legofoundation.com/','乐高集团的企业基金会，长期资助「通过游戏学习」的研究；属于企业背景，可作参考','游戏对学习和发展作用的研究报告']]],
+['经典书籍',[
+['《游戏治疗》（Garry Landreth，Play Therapy: The Art of the Relationship）','','儿童中心游戏治疗的经典教材，作者是该流派代表人物','游戏治疗的原则和大人如何回应孩子'],
+['《游戏力》（Lawrence Cohen）','','亲子游戏领域流传最广的书之一','用游戏处理亲子冲突、情绪和分离'],
+['《全脑教养法》（Daniel Siegel、Tina Payne Bryson）','','两位作者分别是精神科医生和儿童心理治疗师，书在家长中影响很大','从大脑发育理解孩子的情绪和行为'],
+['《如何说孩子才会听，怎么听孩子才肯说》（Faber、Mazlish）','','亲子沟通的经典书，出版几十年仍在再版','情绪回应和沟通的具体说法'],
+['《优势教养》（莉·沃特斯）','','积极心理学学者写的育儿书','发现和培养孩子的优势']]]];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={age:'a2',people:[],abil:[],type:[],src:[],q:'',favOnly:false,favs:[],hit:null};
@@ -273,14 +354,17 @@ chipRow('fAbility',ABIL.map(a=>[a,a]),'abil');
 chipRow('fType',TYPES.map(a=>[a,a]),'type');
 chipRow('fSrc',Object.entries(SRC),'src');
 
-$('srcList').innerHTML=Object.values(LINK).map(([t,u])=>`<li><a href="${u}">${esc(t)}</a></li>`).join('');
+const title=(n,u)=>u?`<a class="t" href="${u}">${esc(n)}</a>`:`<span class="t">${esc(n)}</span>`;
+$('usedList').innerHTML=USED.map(([n,u,k,lv,ex])=>`<div class="r">${title(n,u)}<span class="lv">${esc(k)}</span><dl><dt>地位</dt><dd>${esc(lv)}</dd><dt>摘取内容</dt><dd>${esc(ex)}</dd></dl></div>`).join('');
+$('recList').innerHTML=REC.map(([area,items])=>`<h3>${area}</h3><div class="rgrid">${items.map(([n,u,lv,use])=>`<div class="r">${title(n,u)}<dl><dt>地位</dt><dd>${esc(lv)}</dd><dt>适合查</dt><dd>${esc(use)}</dd></dl></div>`).join('')}</div>`).join('');
 
 function renderDev(){
  const a=AGES.find(x=>x.k===st.age);
  document.documentElement.style.setProperty('--acc',a.col);document.querySelector('meta[name=theme-color]').content=a.col;
  $('devTitle').textContent=a.label+'：'+a.sub;
- $('theory').innerHTML=`<div><small>皮亚杰 · 认知发展</small><b>${a.piaget[0]}</b><br>${a.piaget[1]}</div><div><small>埃里克森 · 心理社会发展</small><b>${a.erikson[0]}</b><br>${a.erikson[1]}</div>`;
- $('domains').innerHTML=Object.entries(a.d).map(([k,v])=>`<div class="dom"><h3>${k}</h3><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="tip"><b>大人怎么陪</b><br>${a.tip}</div>`;
+ const tag=k=>`<a class="tag" href="${DS[k][1]}">${DS[k][0]}</a>`;
+ $('theory').innerHTML=`<div><small>皮亚杰 · 认知发展</small><b>${a.piaget[0]}</b><br>${a.piaget[1]} ${tag(a.piaget[2])}</div><div><small>埃里克森 · 心理社会发展</small><b>${a.erikson[0]}</b><br>${a.erikson[1]} ${tag(a.erikson[2])}</div>`;
+ $('domains').innerHTML=Object.entries(a.d).map(([k,v])=>`<div class="dom"><h3>${k}</h3><ul>${v.map(([x,src])=>`<li>${x} ${tag(src)}</li>`).join('')}</ul></div>`).join('')+`<div class="tip"><b>大人怎么陪</b><br>${a.tip}<br><small>本站建议，依据游戏治疗的一般原则，不是上述机构的原话。</small></div>`;
 }
 
 function match(g){
