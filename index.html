@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e3a072">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>按年龄找游戏</title>
+<meta name="claude:search" content="一个按年龄段挑选线下儿童游戏的互动页面。先选 2–3、4–5、6–8 或 9–12 岁，看这个年龄的发展特征，再按人数、能力、类型和来源筛选游戏卡片，也可以随机抽一个。收录原创方案、童年经典游戏、家长分享、育儿书和手工活动，像一本可筛选的亲子游戏手册。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6eee2,#1f1914);--ink:light-dark(#3b2c22,#f1e6d8);--mute:light-dark(#7c6a5b,#bba893);
+--card:light-dark(#fffaf2,#2a221b);--line:light-dark(#e4d3bd,#45382c);
+--acc:#e3a072}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--acc);color:#3b2c22;transition:background .3s}
+header .wrap{padding-top:22px;padding-bottom:18px}
+h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:6px 0 0;max-width:60ch;font-size:16px}
+.ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px;align-items:end}
+.age{border:0;border-radius:18px 18px 6px 6px;padding:10px 6px 12px;cursor:pointer;background:rgba(255,250,242,.35);color:#3b2c22;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.age svg{width:100%;max-width:120px;height:auto}
+.age b{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:clamp(18px,3.5vw,26px)}
+.age span{font-size:13px}
+.age[aria-pressed=true]{background:#fffaf2;box-shadow:0 4px 0 rgba(80,50,30,.18)}
+.age:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+section{padding:28px 0}
+.dev{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:22px}
+.dev h2{font-size:clamp(26px,4vw,38px)}
+.theory{margin-top:12px;display:grid;gap:8px}
+.theory div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.theory small{color:var(--mute);display:block;font-size:13px}
+.domains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dom{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dom h3{font-size:20px;margin-bottom:4px;color:light-dark(#9a5a3a,#e7b48d)}
+.dom ul{margin:0;padding-left:1.1em}
+.tip{grid-column:1/-1;background:var(--acc);color:#3b2c22;border-radius:14px;padding:12px 14px}
+.tip b{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:20px}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.frow label{font-size:13px;color:var(--mute);width:3.2em;flex:none}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.tools input{font:inherit;font-size:16px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 200px;min-height:44px}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--acc);color:#3b2c22;min-height:44px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.count{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.g.hit{outline:3px solid var(--acc)}
+.g h3{font-size:22px;display:flex;justify-content:space-between;gap:8px;align-items:start}
+.star{border:0;background:none;font-size:22px;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;margin:-10px -12px 0 0}
+.star[aria-pressed=true]{color:#c2694a}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.meta span{background:light-dark(#f3e6d4,#3a2f25);border-radius:6px;padding:1px 7px}
+.meta .src{background:none;border:1px solid var(--line)}
+.g p{margin:0;font-size:15px}
+.why{color:var(--mute);font-size:14px!important}
+.g a.s{font-size:13px;color:var(--mute)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+footer ul{padding-left:1.1em}
+#ftoggle{display:none}
+@media(max-width:760px){.dev{grid-template-columns:minmax(0,1fr)}.domains{grid-template-columns:minmax(0,1fr)}
+header .wrap{padding-top:16px}header p{font-size:15px}.ages{gap:6px}.age{padding:8px 2px 10px}.age span{font-size:12px}
+section{padding:20px 0}.dom{padding:10px 12px}
+.frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.frow::-webkit-scrollbar{display:none}.frow label{width:2.6em}.chip{flex:none}
+.filters.closed .frow{display:none}#ftoggle{display:inline-block}
+.tools input{flex-basis:100%}.tools .btn{padding:8px 12px;font-size:15px}
+.grid{grid-template-columns:minmax(0,1fr);gap:10px}.g h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>按年龄找游戏</h1>
+<p>先点孩子的年龄，看这个阶段在发展什么，再按人数、想练的能力和游戏类型筛选。全部是线下、能一起玩的游戏和手工。</p>
+<div class="ages" id="ages"></div>
+</div>
+</header>
+
+<section id="devsec">
+<div class="wrap dev">
+<div>
+<h2 id="devTitle"></h2>
+<div class="theory" id="theory"></div>
+</div>
+<div class="domains" id="domains"></div>
+</div>
+</section>
+
+<div class="filters closed" id="filters">
+<div class="wrap">
+<div class="frow" id="fPeople"><label>人数</label></div>
+<div class="frow" id="fAbility"><label>能力</label></div>
+<div class="frow" id="fType"><label>类型</label></div>
+<div class="frow" id="fSrc"><label>来源</label></div>
+<div class="tools">
+<input id="q" type="search" placeholder="搜游戏名或玩法，比如 树叶、数数" aria-label="搜索游戏">
+<button class="btn ghost" id="ftoggle" aria-expanded="false">筛选</button>
+<button class="btn" id="pick">帮我抽一个</button>
+<button class="btn ghost" id="favs" aria-pressed="false">只看收藏</button>
+<button class="btn ghost" id="reset">清空筛选</button>
+<span class="count" id="count"></span>
+</div>
+</div>
+</div>
+
+<main class="wrap">
+<div class="grid" id="list"></div>
+<div class="empty" id="empty" hidden>没有符合条件的游戏，试试少选几个筛选条件。</div>
+</main>
+
+<footer>
+<div class="wrap">
+<p>发展特征依据皮亚杰认知发展阶段、埃里克森心理社会发展阶段和美国 CDC 发展里程碑整理，每个孩子的节奏都不同，这里是大致范围，不是标准答案。游戏的适合年龄多为按难度估计。</p>
+<p>来源</p>
+<ul id="srcList"></ul>
+</div>
+</footer>
+
+<script>
+{
+const AGES=[
+{k:'a1',lo:2,hi:3,label:'2–3 岁',sub:'我自己来',col:'#ecc27e',sh:'#b5793f',h:44,
+ piaget:['前运算阶段早期','开始用一个东西代表另一个东西，假装游戏萌芽'],
+ erikson:['自主 vs 羞怯怀疑','想自己做主，最常说「不」和「我自己来」'],
+ d:{'身体运动':['会跑、踢球、扶着上下楼梯','开始双脚跳，能搭 4–6 块积木','会涂鸦、翻书页'],
+ '认知':['能按颜色、形状配对','喜欢藏起来又找到的游戏','对因果好奇：按一下就有反应'],
+ '语言':['2 岁约 50 个词，说两个词的短句','3 岁能说 3 个词以上的句子','能听懂两步指令'],
+ '社会情绪':['和同伴多是「平行游戏」，各玩各的','离开大人会焦虑','情绪来得快去得快，还难自己平复']},
+ tip:'给有限的选择（「穿红的还是蓝的」），同一个游戏重复很多遍，大人始终在旁边。'},
+{k:'a2',lo:4,hi:5,label:'4–5 岁',sub:'我可以假装',col:'#e3a072',sh:'#a85d3e',h:60,
+ piaget:['前运算阶段','象征思维活跃，看问题以自我为中心'],
+ erikson:['主动 vs 内疚','想发起、想计划，也会担心「做错了」'],
+ d:{'身体运动':['单脚跳、接住大球','会用剪刀、画出有头有身体的人','能扣扣子'],
+ '认知':['能数到 10 以上，认识一些数字','开始分清真的和假的','知道「先、后」的顺序'],
+ '语言':['能讲一个有开头结尾的小故事','喜欢问「为什么」','会用「因为、所以」'],
+ '社会情绪':['开始和同伴合作玩，喜欢角色扮演','能说出开心、生气、害怕、难过','学着轮流和等待']},
+ tip:'多玩假装游戏，孩子演到害怕、生气时别打断，用旁白回应角色的感受。'},
+{k:'a3',lo:6,hi:8,label:'6–8 岁',sub:'我想做好',col:'#d48a6e',sh:'#8f5a4a',h:76,
+ piaget:['进入具体运算阶段（约 7 岁）','能理解守恒，用具体事物做逻辑推理'],
+ erikson:['勤奋 vs 自卑','想把事情做好、被认可，害怕比别人差'],
+ d:{'身体运动':['会跳绳、骑自行车','手工和写字更精细','体力和协调明显变好'],
+ '认知':['会加减法，开始理解乘法','能按规则玩，会做简单计划','注意力能维持 15–30 分钟'],
+ '语言':['开始独立阅读和写字','爱讲笑话、玩文字游戏','能描述自己的想法和理由'],
+ '社会情绪':['非常在意输赢和公平','开始有固定的好朋友','对失败和批评敏感']},
+ tip:'多用合作模式，让大家一起对抗游戏本身；输了时帮孩子说出「我很失望」。'},
+{k:'a4',lo:9,hi:12,label:'9–12 岁',sub:'我是谁',col:'#c9a27c',sh:'#7d6450',h:92,
+ piaget:['具体运算后期，形式运算萌芽（约 11 岁起）','开始能想假设的、抽象的问题'],
+ erikson:['勤奋 vs 自卑，走向自我认同','能力感和同伴评价决定自信'],
+ d:{'身体运动':['力量和耐力增长，喜欢技能型运动','精细动作接近成人','青春期身体变化开始'],
+ '认知':['会乘除、分数、比例','能用策略、排除法推理','能规划多步骤的任务'],
+ '语言':['能辩论、说服别人','会写有结构的故事','开始用语言开玩笑和讽刺'],
+ '社会情绪':['同伴认同变得最重要','有小团体，在意面子','自我意识强，情绪更内敛']},
+ tip:'让孩子参与定规则、设计关卡、当队长，自主权比游戏本身更有吸引力。'}];
+
+const PEOPLE=[['1','单人',1,1],['2','亲子两人',2,2],['3','小组 3–6 人',3,6],['7','大团体 7 人+',7,99]];
+const ABIL=['大运动','精细动作','认知','语言','数学','情绪','社交'];
+const TYPES=['趣味','冒险','挑战','数字','情绪','手工'];
+const SRC={o:'原创方案',c:'童年经典',p:'家长分享',b:'育儿书',h:'手工'};
+const LINK={
+doc:['分年龄段儿童游戏设计方案（本项目文档）','https://claude.ai/artifact/ADo6jnKXrKrx2ALcPa1fCL'],
+maigoo:['买购网：80 后童年游戏','https://m.maigoo.com/top/389807.html'],
+md:['Melissa & Doug：30 个童年游戏','https://www.melissaanddoug.com/blogs/living-playfully/melissa-doug-30-best-childhood-games-to-share-with-kids-today'],
+smzdm:['什么值得买：28 个居家亲子游戏','https://post.smzdm.com/p/a5kq8wo7/'],
+jl:['Janet Lansbury：Family Games Your Kids Will Love','https://www.janetlansbury.com/2024/07/family-games-your-kids-will-love/'],
+cohen:['《游戏力》作者 Lawrence Cohen：打闹游戏的规则','https://psychologytoday.com/ie/blog/playful-parenting/202303/larrys-rules-of-roughhousing'],
+cohen2:['《游戏力》要点（Blinkist）','https://www.blinkist.com/books/playful-parenting-en'],
+waters:['《优势教养》（莉·沃特斯）','https://book.douban.com/subject/30419553/'],
+ft:['PBS Kids Utah：怎么折东西南北','https://pbsutah.org/blogs/pbs-kids-utah/how-to-fold-a-paper-fortune-teller'],
+mask:['新墨西哥大学：纸盘面具教案','https://laii.unm.edu/resources/k-5paper-plate-masks.resized.pdf'],
+mine:['按常见玩法整理（未找到对应的出处网页）','https://claude.ai/artifact/ADo6jnKXrKrx2ALcPa1fCL'],
+cdc:['美国 CDC：发展里程碑','https://www.cdc.gov/act-early/milestones/index.html']};
+
+// [名称, 类型[], 最小年龄, 最大年龄, 最少人数, 最多人数, 能力[], 怎么玩, 为什么好, 来源组, 链接key]
+const G=[
+['小动物躲猫猫',['趣味'],2,3,2,2,['认知','语言'],'把动物玩偶藏在毯子下，问「小狗去哪了？」再揭开。换孩子来藏，大人来找。','让孩子确认「不见了还会回来」，有助于缓解分离焦虑。','o','doc'],
+['听声音找动物',['趣味'],2,4,2,6,['认知','语言'],'大人学动物叫，孩子在 3 张图片里找出对应的动物，找对了大家一起学它走路。','练听觉辨别和配对，还能动起来。','o','doc'],
+['泡泡大追逐',['趣味','数字'],2,4,1,6,['大运动','数学'],'大人吹泡泡，孩子追着拍，拍到一个就数一下「1、2、3」。','大运动和手眼协调，顺便接触数数。','o','doc'],
+['情绪小怪兽',['情绪'],4,8,2,6,['情绪','语言'],'轮流抽画着不同表情的怪兽卡，做出那个表情，说一件让自己有这种感觉的事。','给情绪起名字是学会调节的第一步。','o','doc'],
+['小小探险家寻宝',['冒险','数字'],4,6,1,6,['认知','数学'],'用图片线索（「有水的地方」「红色东西下面」）一步步找到宝藏，宝藏里藏 1–10 颗星星让孩子数。','观察、推理和数数，冒险感很强。','o','doc'],
+['数字跳房子',['数字','挑战'],4,6,1,4,['大运动','数学'],'地上贴 1–10，大人说一个数，孩子跳过去；进阶玩「比 5 多 1 是几」。','把数序变成身体记忆。','o','doc'],
+['宝藏地图解谜',['冒险','数字'],6,9,2,6,['数学','认知'],'一张 5 站的地图，每站有一把锁，答对加减法谜题得到开锁密码。','数学藏在任务里，孩子不觉得是做题。','o','doc'],
+['故事骰子接龙',['趣味'],6,12,2,6,['语言','社交'],'掷带图案的骰子，每人用骰子上的图接着讲一段故事。','组织语言、想象力，也练倾听和轮流。','o','doc'],
+['冷静大作战',['情绪','挑战'],5,9,1,6,['情绪'],'遇到「火山怪」（生气）时，从技能卡里选一招打败它：深呼吸 5 次、数到 10、捏压力球。','在不生气的时候先练好冷静的方法。','o','doc'],
+['小岛经营家',['挑战','数字'],9,12,2,6,['数学','认知'],'分配有限的木头、食物、金币建设小岛，计算收支，遇到暴风雨或丰收要调整计划。','策略、乘除和百分比，还练延迟满足。','o','doc'],
+['神探推理社',['冒险'],9,12,3,6,['认知','语言'],'根据线索卡排除嫌疑人，最后说出完整的推理过程。','逻辑和批判性思维，也练表达。','o','doc'],
+['团队密室任务',['冒险','挑战'],8,12,3,6,['社交','认知'],'每人只拿到一部分线索，必须互相交流才能解开。','合作、沟通，体验领导和跟随。','o','doc'],
+['成长岛探险队',['冒险','趣味','挑战','数字'],3,12,4,12,['社交','情绪'],'四座岛（欢笑岛、迷雾岛、勇气岛、数字岛）的集体闯关，每过一岛得一块宝石碎片，全队凑齐才能拼成宝石。','不同年龄的孩子在一个故事里一起玩，大孩子当向导。','o','doc'],
+
+['丢手绢',['趣味'],4,10,6,30,['大运动','社交'],'大家围坐唱歌，一人在背后悄悄丢手绢，被丢的人发现后起身追，没发现就表演一个节目。','专注、反应，也练在众人面前表达。','c','maigoo'],
+['老鹰捉小鸡',['挑战'],4,10,5,20,['大运动','社交'],'一人当老鹰，一人当母鸡张开手臂，保护身后排成一串的小鸡。','体验保护与被保护，团队配合。','c','smzdm'],
+['一二三木头人',['挑战'],3,12,3,20,['大运动','情绪'],'喊口令的人背对大家，转身时还在动的人回到起点。','练冲动控制和身体控制。','c','maigoo'],
+['老狼老狼几点了',['趣味','数字'],3,8,3,15,['大运动','数学'],'大家跟在老狼后面问时间，老狼说「12 点」就回头抓人。','数数，体验并调节紧张感。','c','smzdm'],
+['跳房子',['挑战','数字'],5,12,1,4,['大运动','数学'],'地上画格子，扔沙包进格子，单脚跳过去捡回来，犯规换人。','平衡、数序、轮流。','c','maigoo'],
+['跳皮筋',['挑战'],6,12,3,8,['大运动','认知'],'两人撑皮筋，其他人边唱边跳规定动作，高度从脚踝一路升到头顶。','节奏、记忆、协调和坚持。','c','maigoo'],
+['丢沙包',['挑战'],6,12,4,12,['大运动','社交'],'两边的人扔沙包，中间的人躲，接住沙包可以加一条命。（玩法为常见版本）','反应、团队策略和勇气。先约定不能砸头。','c','mine'],
+['捉迷藏',['冒险'],3,12,2,12,['认知','情绪'],'一人数数，其他人藏，再去找。（玩法为常见版本）','分离与重聚的安全感，空间感。','c','md'],
+['摸瞎子',['挑战'],5,12,4,12,['认知','社交'],'一人蒙眼在划定区域里摸人，摸到的人换来蒙眼。','听觉、信任和空间判断。','c','maigoo'],
+['抓石子',['挑战'],6,12,1,4,['精细动作'],'抛一颗石子，趁它落下前抓起地上的石子再接住，有多级难度。','精细动作、手眼协调和专注。','c','maigoo'],
+['拍手歌',['趣味'],4,10,2,2,['大运动','语言'],'两人面对面，边念儿歌边按固定顺序拍手。','节奏、记忆，两人很亲密。','c','md'],
+['翻花绳',['挑战'],6,12,2,2,['精细动作','社交'],'一根绳子在两人手上轮流翻出不同花样。','精细动作、合作和空间想象。','c','md'],
+['打弹珠',['挑战'],6,12,2,4,['精细动作'],'轮流弹自己的弹珠，把对手的弹珠打出圈外。','力度控制和规则意识。','c','md'],
+['摔纸「宝」',['手工','挑战'],6,12,2,6,['精细动作','情绪'],'用纸叠成方块，轮流摔打对方的，打翻就赢走。','先做手工再玩，也练输赢承受力。','c','maigoo'],
+['抽陀螺、滚铁环',['挑战'],7,12,1,6,['大运动','精细动作'],'用鞭子抽陀螺不让它倒，或用铁钩推着铁环跑。','持续专注和手眼协调。','c','maigoo'],
+['斗鸡',['挑战'],8,12,2,8,['大运动','情绪'],'单腿跳，用抬起的膝盖顶对方，先落脚的输。','平衡、力量，在对抗中守规则。要铺软垫。','c','maigoo'],
+['剪刀石头布',['趣味'],3,12,2,20,['认知','社交'],'也可以当作其他游戏分组和决定先后的方法。','学着接受随机结果，觉得公平。','c','md'],
+
+['沙丁鱼（反向捉迷藏）',['趣味','冒险'],2,12,4,15,['社交','情绪'],'一人藏，其他人找到后挤进去一起藏，最后一个找到的是「最后一条沙丁鱼」。','没有人被抓，只有会合，很温暖。','p','jl'],
+['枕头大战',['趣味'],3,12,2,6,['大运动','情绪'],'用枕头或靠垫互打。','安全地释放精力和攻击性。','p','smzdm'],
+['顶牛牛',['挑战'],3,10,2,2,['大运动','情绪'],'两人跪在地毯上肩碰肩，把对方挤出地毯。','在力量对抗里学会控制力度。','p','smzdm'],
+['抢袜子',['趣味'],3,12,2,6,['大运动','社交'],'坐在地上，去脱别人的袜子，同时保护自己的。','攻守切换，笑声多，有亲密接触。','p','smzdm'],
+['挣脱拥抱',['情绪'],2,6,2,2,['情绪','大运动'],'大人抱住孩子，孩子念咒语，大人就松手。','孩子体验「我的话有用」，建立身体边界感。','p','smzdm'],
+['地板是岩浆',['冒险','挑战'],3,10,1,6,['大运动','认知'],'只能踩枕头、坐垫、沙发过房间，碰到地板就重来。','冒险感、规划路线、平衡。','p','md'],
+['毯子底下有什么',['趣味'],2,8,2,6,['认知'],'看一堆东西后盖上毯子，回忆底下有什么。','记忆力和观察力。','p','smzdm'],
+['三杯找积木',['挑战'],3,8,2,2,['认知'],'积木藏在三个杯子之一，换位后猜在哪个。','追踪注意力。','p','smzdm'],
+['猜数字',['数字'],6,12,2,6,['数学','认知'],'在 1–100 中猜纸条上的数，只提示「大了」「小了」，比谁猜的次数少。','数感和二分策略。','p','smzdm'],
+['小卖部',['数字','趣味'],4,10,2,6,['数学','语言'],'孩子当售货员，用自制纸币买卖，大孩子练找零。','加减法、表达和掌控感。','p','smzdm'],
+['魔法互换',['情绪','趣味'],3,8,2,4,['情绪','社交'],'孩子念咒语，大人变成小孩，由孩子来照顾。','反转权力关系，孩子能演出平时的情绪。','p','smzdm'],
+['粉丝见面会',['趣味'],3,10,2,8,['情绪','语言'],'孩子表演，大人扮粉丝尖叫、鼓掌、要签名。','被看见，长自信。','p','smzdm'],
+['幸运的是／不幸的是',['趣味'],6,12,2,6,['语言','情绪'],'轮流接故事，一句以「幸运的是」开头，下一句以「不幸的是」开头。','练习从不顺利里找出路，培养韧性。','p','smzdm'],
+['折纸接力画',['手工','趣味'],4,12,3,6,['精细动作','社交'],'第一人画头，折起来传给下一人画身体，再传下一人画腿，最后展开。','没有对错，只有惊喜和大笑。','p','jl'],
+['你演我猜',['趣味'],4,12,3,12,['语言','社交'],'轮流表演刷牙、扫地等动作让别人猜，小孩子可以抽图片卡来演。','非语言表达和换位思考。','p','jl'],
+['大西瓜小西瓜',['挑战'],5,12,3,15,['认知'],'嘴上说「大西瓜」手却比小，说「小西瓜」手却比大，比错的人学一种动物叫。','抑制控制，是执行功能的关键能力。','p','smzdm'],
+
+['特别时光',['情绪'],2,12,2,2,['情绪','社交'],'每天或每周定一段时间（比如 15 分钟），只陪这一个孩子，孩子决定玩什么，大人跟随不指导。','《游戏力》的核心做法，让孩子感到被重视，关系更亲。','b','cohen2'],
+['倒地游戏',['趣味'],2,8,2,2,['大运动','情绪'],'让孩子推你，你夸张地摔倒，孩子一笑就再来一次。','「拿不准就倒下」：让孩子体验比大人强，释放平时的无力感。','b','cohen'],
+['孩子赢的枕头大战',['趣味','挑战'],3,10,2,4,['大运动','情绪'],'开始和结束都击掌或拥抱；大人示弱，让孩子多数时候赢；有人疼了立刻停下来安慰。','建立自信，也学会在激烈的游戏里照顾别人。','b','cohen'],
+['规则清楚的打闹',['挑战'],3,12,2,2,['大运动','情绪','社交'],'在软垫上角力，按孩子的力度给刚刚好的挑战，不按住挠痒。咯咯笑说明玩对了；出现失控暴怒、不看人眼就暂停。','学会边界、自控和读懂别人的信号。','b','cohen'],
+['笨拙的大人',['趣味','情绪'],3,8,2,4,['情绪','语言'],'大人故意把鞋往手上穿、积木总搭不好，请孩子来教你、纠正你。（据《游戏力》中角色反转的思路设计）','平时总被管的孩子尝到掌控感，在笑声里放下紧张。','b','cohen2'],
+['优势侦探',['情绪'],5,12,2,8,['情绪','语言'],'晚饭时每人说一件今天看到别人用了某个优势的事，比如「你今天等弟弟很有耐心」，要说具体的事。（据《优势教养》的思路设计）','让孩子看见自己的长处，而不只盯着缺点。','b','waters'],
+['优势开关',['情绪','挑战'],6,12,1,2,['情绪','认知'],'遇到难题时把问题写在纸中间，一起问「你的哪个优势能帮你？」，把能用上的优势画在旁边。（据《优势教养》的思路设计）','遇到困难时先想自己有什么，而不是缺什么。','b','waters'],
+['优势卡寻宝',['冒险','情绪'],5,12,2,6,['情绪','语言'],'把勇敢、幽默、善良等 20 个优势词写在卡上藏起来，找到一张就说出家里谁有这个优势、举一个例子。（据《优势教养》的思路设计）','寻宝的乐趣加上被肯定的感觉。','b','waters'],
+
+['情绪纸盘面具',['手工','情绪'],3,10,1,8,['精细动作','情绪'],'纸盘剪出眼洞，画上一种心情，加毛线当头发，粘一根木棍拿着。戴上面具用这个心情说话、演小剧。','借面具说出平时不好说的感受。小孩子剪洞由大人帮忙。','h','mask'],
+['东西南北',['手工','趣味','数字'],5,12,2,4,['精细动作','数学','情绪'],'正方形纸折成东西南北，外面涂四种颜色，里面写 1–8，最里层写任务或问题（数学题、「说一件开心的事」）。轮流选颜色和数字，打开看任务。','先练精细动作，再玩出数数和情绪话题。','h','ft'],
+['纸风车',['手工','趣味'],4,10,1,6,['精细动作','大运动'],'正方形纸四角往中心剪开，隔一个角折向中心，用图钉固定在吸管或筷子上。做好后去户外跑，比谁的转得久。（玩法为常见做法）','手工完成后马上能玩，成就感强。图钉由大人处理。','h','mine'],
+['树叶尾巴',['手工','冒险','挑战'],4,10,4,15,['大运动','社交'],'户外捡树叶，用绳子串成尾巴或用晾衣夹夹在裤腰后，大家互相摘尾巴；被摘的人去捡叶子再做一条回来。（按常见户外玩法整理）','先在自然里收集、动手，再追跑，被摘了也能马上回来。','h','mine'],
+['树叶标签',['手工','冒险'],3,8,1,6,['认知','精细动作','语言'],'捡不同的树叶，给每片做一张小标签：颜色、形状、在哪捡的、给它起个名字，贴成一本树叶图鉴。小孩子按颜色分类就好。（按常见自然教育玩法整理）','观察、分类和命名，户外活动的好收尾。','h','mine'],
+['黏土情绪小人',['手工','情绪'],3,10,1,6,['精细动作','情绪','语言'],'捏一个代表今天心情的小人，讲讲它今天发生了什么。','手在忙时，孩子更容易开口。','h','doc'],
+['冷静瓶',['手工','情绪'],4,10,1,6,['精细动作','情绪'],'透明瓶装水、透明胶水和亮片，大人把瓶口封牢。生气时摇一摇，深呼吸直到亮片沉下去。','把「平静下来」变成看得见的过程。','h','doc'],
+['纸箱城堡',['手工','冒险'],3,10,2,6,['精细动作','社交'],'用大纸箱一起做城堡或火箭，画上门窗，做完在里面玩角色扮演。','一起规划和分工，做完就有自己的秘密基地。','h','md'],
+['自制乐队',['手工','趣味'],2,8,2,8,['精细动作','大运动'],'瓶子装豆子做沙锤，纸盒套橡皮筋做吉他，一起开音乐会。','节奏和表达。装豆子的瓶子要封牢，防止 3 岁以下误吞。','h','doc'],
+['友谊手链',['手工','情绪'],7,12,2,6,['精细动作','社交'],'用彩绳编手链送给朋友，边编边说对方的一个优点。','专注的手工加上表达善意。','h','doc'],
+['自制桌游',['手工','数字','挑战'],7,12,2,6,['认知','数学','社交'],'一起画棋盘、定规则、做卡片，玩自己设计的游戏。','自主感最强，还练规则意识和协商。','h','doc'],
+['撕纸贴画',['手工'],2,4,1,4,['精细动作'],'把彩纸撕成小片贴成一幅画，不用剪刀。','练手指力量，为以后用剪刀、写字做准备。','h','doc'],
+['善意彩绘石头',['手工','情绪'],4,12,1,8,['精细动作','情绪'],'在石头上画画、写一句鼓励的话，放在公园送给陌生人。','让孩子体验自己能让别人开心。','h','doc']
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={age:'a2',people:[],abil:[],type:[],src:[],q:'',favOnly:false,favs:[],hit:null};
+try{const s=JSON.parse(localStorage.getItem('kg-state')||'{}');Object.assign(st,s,{hit:null})}catch(e){}
+const save=()=>{try{localStorage.setItem('kg-state',JSON.stringify({age:st.age,people:st.people,abil:st.abil,type:st.type,src:st.src,favs:st.favs}))}catch(e){}};
+
+const kid=(h,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.12)"/><g transform="translate(0 ${96-h})"><rect x="36" y="${h*0.34}" width="28" height="${h*0.42}" rx="12" fill="${c}"/><rect x="38" y="${h*0.7}" width="9" height="${h*0.3}" rx="4" fill="#4a3528"/><rect x="53" y="${h*0.7}" width="9" height="${h*0.3}" rx="4" fill="#4a3528"/><circle cx="50" cy="${h*0.19}" r="${h*0.17}" fill="#ffd9b8"/><path d="M${50-h*0.17} ${h*0.17} q${h*0.17} -${h*0.2} ${h*0.34} 0" fill="#4a3528"/><circle cx="${50-h*0.06}" cy="${h*0.2}" r="1.8" fill="#4a3528"/><circle cx="${50+h*0.06}" cy="${h*0.2}" r="1.8" fill="#4a3528"/><path d="M${50-h*0.05} ${h*0.26} q${h*0.05} ${h*0.04} ${h*0.1} 0" stroke="#4a3528" stroke-width="1.6" fill="none"/></g></svg>`;
+
+$('ages').innerHTML=AGES.map(a=>`<button class="age" data-k="${a.k}" aria-pressed="false">${kid(a.h,a.sh)}<b>${a.label}</b><span>${a.sub}</span></button>`).join('');
+
+const chipRow=(id,items,key)=>{$(id).insertAdjacentHTML('beforeend',items.map(([v,l])=>`<button class="chip" data-f="${key}" data-v="${v}" aria-pressed="false">${l}</button>`).join(''))};
+chipRow('fPeople',PEOPLE.map(p=>[p[0],p[1]]),'people');
+chipRow('fAbility',ABIL.map(a=>[a,a]),'abil');
+chipRow('fType',TYPES.map(a=>[a,a]),'type');
+chipRow('fSrc',Object.entries(SRC),'src');
+
+$('srcList').innerHTML=Object.values(LINK).map(([t,u])=>`<li><a href="${u}">${esc(t)}</a></li>`).join('');
+
+function renderDev(){
+ const a=AGES.find(x=>x.k===st.age);
+ document.documentElement.style.setProperty('--acc',a.col);document.querySelector('meta[name=theme-color]').content=a.col;
+ $('devTitle').textContent=a.label+'：'+a.sub;
+ $('theory').innerHTML=`<div><small>皮亚杰 · 认知发展</small><b>${a.piaget[0]}</b><br>${a.piaget[1]}</div><div><small>埃里克森 · 心理社会发展</small><b>${a.erikson[0]}</b><br>${a.erikson[1]}</div>`;
+ $('domains').innerHTML=Object.entries(a.d).map(([k,v])=>`<div class="dom"><h3>${k}</h3><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="tip"><b>大人怎么陪</b><br>${a.tip}</div>`;
+}
+
+function match(g){
+ const a=AGES.find(x=>x.k===st.age);
+ if(g[2]>a.hi||g[3]<a.lo)return false;
+ if(st.people.length&&!st.people.some(v=>{const p=PEOPLE.find(x=>x[0]===v);return g[4]<=p[3]&&g[5]>=p[2]}))return false;
+ if(st.abil.length&&!st.abil.some(v=>g[6].includes(v)))return false;
+ if(st.type.length&&!st.type.some(v=>g[1].includes(v)))return false;
+ if(st.src.length&&!st.src.includes(g[9]))return false;
+ if(st.favOnly&&!st.favs.includes(g[0]))return false;
+ if(st.q){const q=st.q.trim();if(q&&!(g[0]+g[7]+g[8]+g[6].join('')+g[1].join('')).includes(q))return false}
+ return true;
+}
+const ppl=g=>g[4]===g[5]?g[4]+' 人':(g[5]>=20?g[4]+' 人以上':g[4]+'–'+g[5]+' 人');
+let shown=[];
+function renderList(){
+ shown=G.filter(match);
+ $('list').innerHTML=shown.map(g=>{const l=LINK[g[10]];const fav=st.favs.includes(g[0]);return `<article class="g${st.hit===g[0]?' hit':''}" id="g-${G.indexOf(g)}">
+<h3>${esc(g[0])}<button class="star" data-fav="${esc(g[0])}" aria-pressed="${fav}" aria-label="收藏">${fav?'★':'☆'}</button></h3>
+<div class="meta"><span>${g[2]}–${g[3]} 岁</span><span>${ppl(g)}</span>${g[1].map(t=>`<span>${t}</span>`).join('')}<span class="src">${SRC[g[9]]}</span></div>
+<p>${esc(g[7])}</p><p class="why">练：${g[6].join('、')}。${esc(g[8])}</p>
+<a class="s" href="${l[1]}">来源：${esc(l[0])}</a></article>`}).join('');
+ $('empty').hidden=shown.length>0;
+ $('count').textContent=`共 ${shown.length} 个`;
+ document.querySelectorAll('.age').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.age));
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.f].includes(b.dataset.v)));
+ $('favs').setAttribute('aria-pressed',st.favOnly);
+}
+function all(){renderDev();renderList();save()}
+
+$('ages').addEventListener('click',e=>{const b=e.target.closest('.age');if(!b)return;st.age=b.dataset.k;st.hit=null;all()});
+document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const arr=st[b.dataset.f],v=b.dataset.v,i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);st.hit=null;renderList();save()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('reset').addEventListener('click',()=>{Object.assign(st,{people:[],abil:[],type:[],src:[],q:'',favOnly:false,hit:null});$('q').value='';all()});
+$('ftoggle').addEventListener('click',()=>{const f=$('filters'),o=f.classList.toggle('closed');$('ftoggle').setAttribute('aria-expanded',!o);$('ftoggle').textContent=o?'筛选'+(st.people.length+st.abil.length+st.type.length+st.src.length?' · '+(st.people.length+st.abil.length+st.type.length+st.src.length):''):'收起筛选'});
+$('favs').addEventListener('click',()=>{st.favOnly=!st.favOnly;renderList()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.fav,i=st.favs.indexOf(n);i<0?st.favs.push(n):st.favs.splice(i,1);renderList();save()});
+$('pick').addEventListener('click',()=>{if(!shown.length)return;const g=shown[Math.floor(Math.random()*shown.length)];st.hit=g[0];renderList();const el=$('g-'+G.indexOf(g));el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
+addEventListener('claude:export',e=>e.detail.setRows('#list',G.map(g=>({'游戏':g[0],'年龄':g[2]+'–'+g[3]+' 岁','人数':ppl(g),'类型':g[1].join('、'),'能力':g[6].join('、'),'玩法':g[7],'价值':g[8],'来源':SRC[g[9]]+'：'+LINK[g[10]][1],'收藏':st.favs.includes(g[0])?'是':''}))));
+all();
+}
+</script>
+</body>
+</html>
