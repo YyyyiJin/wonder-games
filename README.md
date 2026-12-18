@@ -1,6 +1,17 @@
-# 按年龄找游戏
+# Games by Age
 
-一个主要在手机上打开的单页网页：先选孩子的年龄段（2–3、4–5、6–8、9–12 岁），查看这个阶段的发展特征，再按人数、能力、类型和来源筛选线下游戏与手工。
+A mobile-first, single-page site: pick a child's age group (2–3, 4–5, 6–8, 9–12), read about that stage's development, then filter offline games and crafts by group size, skills, type and source.
 
-- 全部内容在 `index.html` 一个文件里，不需要构建。
-- 用 GitHub Pages 发布：仓库 Settings → Pages → Source 选 `main` 分支根目录。
+- Everything lives in one file, `index.html`; no build step.
+- Live site: https://wonderjars1.westus3.cloudapp.azure.com/wonder-games/
+
+## Deploy
+
+The site is served by nginx on the same Azure VM as PrepWise, under the `/wonder-games/` path. The other sites on that server are not touched.
+
+```bash
+bash deploy/deploy.sh
+```
+
+- `deploy/deploy.sh` uploads `index.html` to `/opt/wonder-games/web` on the server (needs SSH key access).
+- `deploy/nginx-wonder-games.conf` is the location block added to the existing nginx site (already in place).
