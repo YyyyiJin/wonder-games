@@ -96,7 +96,9 @@ footer ul{padding-left:1.1em}
 .rcat .sum i{font-style:normal;color:var(--ink)}
 .rcat[open] summary{border-bottom:1px solid var(--line)}
 .rcat .rgrid{margin:0;padding:12px}
-.rcat .r{background:transparent}
+.rcat .r{background:transparent;scroll-margin:90px}
+.r.flash{outline:2.5px solid var(--acc);outline-offset:2px}
+a.tag{color:var(--ink);border-color:var(--acc)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
 .r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .r a.t{font-weight:700;font-size:16px;text-decoration:none;border-bottom:1.5px solid var(--acc);align-self:start}
@@ -330,6 +332,9 @@ const G=[
 
 
 // [名称, 链接或空, 来源性质, 来源背景, 本页摘取的内容]  组内按可靠程度从高到低
+const SRCIDX={aap:0,c3:1,c68:2,c911:2,mlp:3,moe:4,chop:5,pia:6,eri:7,pet:8,siegel:9,faber:11,nelsen:12,blaine:13};
+const LINKIDX={aap:0,siegel:9,cohenb:10,blaine:13,shen:14,monte:15};
+const gotoA=(i,cls,txt)=>`<a${cls?` class="${cls}"`:''} href="#src-${i}" data-goto="${i}">${txt}</a>`;
 const RCATS=[['儿科医学与官方机构',0,6,'AAP 育儿百科、美国 CDC、MedlinePlus、教育部指南、费城儿童医院','各年龄段的发展里程碑、需要咨询医生的信号'],['发展心理学教材',6,8,'皮亚杰、埃里克森理论的大学开放教材','认知和心理社会发展阶段'],['育儿书籍',8,16,'游戏力、全脑教养法、P.E.T.、如何说孩子才会听、正面管教、你就是孩子最好的玩具、沈奕斐、蒙台梭利家庭方案','亲子游戏玩法和「大人怎么陪」'],['游戏和手工做法',16,22,'PBS、新墨西哥大学教案、育儿博客、家长社区和怀旧游戏汇总','童年游戏和手工的具体做法']];
 const USED=[
 ['《美国儿科学会育儿百科》（第 7 版，2019）','','医学权威','美国儿科学会（AAP）组织儿科医生编写的家长手册，是本页 2–5 岁内容的首选依据','2–5 岁的运动、手部、语言、认知、社交、情感发育里程碑；「发育健康表」里需要咨询医生的信号；2–5 岁每天屏幕不超过 1 小时；4–5 岁爱捏黏土、玩棋盘游戏'],
@@ -380,7 +385,7 @@ function renderStatic(){
  chipRow('fType',TYPES.map(a=>[a,a]),'type');
  chipRow('fSrc',Object.entries(SRC),'src');
  setToggle();
- $('usedList').innerHTML=RCATS.map(([c,a,b,who,use])=>`<details class="rcat"><summary><b>${esc(T(c))}<small>${L('items').replace('{n}',b-a)}</small></b><span class="more"><span class="m1">${L('detail')} ▾</span><span class="m2">${L('devHide')}</span></span><span class="sum"><i>${esc(T(who))}</i><br>${L('usedFor')}${esc(T(use))}</span></summary><div class="rgrid">`+USED.slice(a,b).map(([n,u,k,lv,ex])=>`<div class="r">${title(T(n),u)}<span class="lv">${esc(T(k))}</span><dl><dt>${L('value')}</dt><dd>${esc(T(lv))}</dd><dt>${L('extract')}</dt><dd>${esc(T(ex))}</dd></dl></div>`).join('')+'</div></details>').join('');
+ $('usedList').innerHTML=RCATS.map(([c,a,b,who,use])=>`<details class="rcat"><summary><b>${esc(T(c))}<small>${L('items').replace('{n}',b-a)}</small></b><span class="more"><span class="m1">${L('detail')} ▾</span><span class="m2">${L('devHide')}</span></span><span class="sum"><i>${esc(T(who))}</i><br>${L('usedFor')}${esc(T(use))}</span></summary><div class="rgrid">`+USED.slice(a,b).map(([n,u,k,lv,ex],j)=>`<div class="r" id="src-${a+j}">${title(T(n),u)}<span class="lv">${esc(T(k))}</span><dl><dt>${L('value')}</dt><dd>${esc(T(lv))}</dd><dt>${L('extract')}</dt><dd>${esc(T(ex))}</dd></dl></div>`).join('')+'</div></details>').join('');
 }
 
 const chipRow=(id,items,key)=>{$(id).insertAdjacentHTML('beforeend',items.map(([v,l])=>`<button class="chip" data-f="${key}" data-v="${v}" aria-pressed="false">${esc(T(l))}</button>`).join(''))};
@@ -392,7 +397,7 @@ function renderDev(){
  document.documentElement.style.setProperty('--acc',a.col);document.querySelector('meta[name=theme-color]').content=a.col;
  $('devTitle').innerHTML=esc(T(a.label)+L('sep')+T(a.sub))+`<small class="mo">${T(a.mo)}</small>`;
  const open=!$('devsec').classList.contains('shut');$('devToggle').setAttribute('aria-expanded',open);$('devToggle').textContent=open?L('devHide'):L('devShow');
- const tag=k=>DS[k][1]?`<a class="tag" href="${DS[k][1]}">${esc(T(DS[k][0]))}</a>`:`<span class="tag">${esc(T(DS[k][0]))}</span>`;
+ const tag=k=>DS[k][1]?`<a class="tag" href="${DS[k][1]}">${esc(T(DS[k][0]))}</a>`:(k in SRCIDX?gotoA(SRCIDX[k],'tag',esc(T(DS[k][0]))):`<span class="tag">${esc(T(DS[k][0]))}</span>`);
  $('theory').innerHTML=`<div><small>${L('piaget')}</small><b>${T(a.piaget[0])}</b><br>${T(a.piaget[1])} ${tag(a.piaget[2])}</div><div><small>${L('erikson')}</small><b>${T(a.erikson[0])}</b><br>${T(a.erikson[1])} ${tag(a.erikson[2])}</div>`;
  $('domains').innerHTML=Object.entries(a.d).map(([k,v])=>`<div class="dom"><h3>${T(k)}</h3><ul>${v.map(([x,src])=>`<li>${T(x)} ${tag(src)}</li>`).join('')}</ul></div>`).join('')+`<div class="tip"><b>${L('tip')}</b><ul>${a.tip.map(([x,src])=>`<li>${T(x)} ${tag(src)}</li>`).join('')}</ul></div>`+(a.warn?`<div class="warn"><b>${L('warnT')}</b><ul>${a.warn.map(([x,src])=>`<li>${T(x)} ${tag(src)}</li>`).join('')}</ul><small>${L('warnS')}</small></div>`:'');
 }
@@ -416,7 +421,7 @@ function renderList(){
 <h3>${esc(T(g[0]))}<button class="star" data-fav="${esc(g[0])}" aria-pressed="${fav}" aria-label="${L('fav')}">${fav?'★':'☆'}</button></h3>
 <div class="meta"><span>${g[2]}–${g[3]}${L('yrs')}</span><span>${ppl(g)}</span>${g[1].map(t=>`<span>${T(t)}</span>`).join('')}<span class="src">${T(SRC[g[9]])}</span></div>
 <p>${esc(T(g[7]))}</p><p class="why">${L('train')}${g[6].map(T).join(L('join'))}${L('dot')}${esc(T(g[8]))}</p>
-<p class="s">${g[11]?esc(T(g[11])):L('srcL')+(l[1]?`<a href="${l[1]}">${esc(T(l[0]))}</a>`:esc(T(l[0])))}${g[11]&&l&&!g[11].includes('《')?L('ref')+esc(T(l[0])):''}${g[12]&&g[12].length?'<br>'+L('also')+g[12].map(k=>LINK[k][1]?`<a href="${LINK[k][1]}">${esc(T(LINK[k][0]))}</a>`:esc(T(LINK[k][0]))).join(L('join')):''}</p></article>`}).join('');
+<p class="s">${g[11]?esc(T(g[11])):L('srcL')+(l[1]?`<a href="${l[1]}">${esc(T(l[0]))}</a>`:(g[10] in LINKIDX?gotoA(LINKIDX[g[10]],'',esc(T(l[0]))):esc(T(l[0]))))}${g[11]&&l&&!g[11].includes('《')?L('ref')+(l[1]?`<a href="${l[1]}">${esc(T(l[0]))}</a>`:(g[10] in LINKIDX?gotoA(LINKIDX[g[10]],'',esc(T(l[0]))):esc(T(l[0])))):''}${g[12]&&g[12].length?'<br>'+L('also')+g[12].map(k=>LINK[k][1]?`<a href="${LINK[k][1]}">${esc(T(LINK[k][0]))}</a>`:(k in LINKIDX?gotoA(LINKIDX[k],'',esc(T(LINK[k][0]))):esc(T(LINK[k][0])))).join(L('join')):''}</p></article>`}).join('');
  $('empty').hidden=shown.length>0;
  $('count').textContent=L('count').replace('{n}',shown.length);
  document.querySelectorAll('.age').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.age));
@@ -437,6 +442,7 @@ $('favs').addEventListener('click',()=>{st.favOnly=!st.favOnly;renderList()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.fav,i=st.favs.indexOf(n);i<0?st.favs.push(n):st.favs.splice(i,1);renderList();save()});
 $('pick').addEventListener('click',()=>{if(!shown.length)return;const g=shown[Math.floor(Math.random()*shown.length)];st.hit=g[0];renderList();const el=$('g-'+G.indexOf(g));el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 addEventListener('claude:export',e=>e.detail.setRows('#list',G.map(g=>lang==='en'?({'Game':T(g[0]),'Ages':g[2]+'–'+g[3],'Players':ppl(g),'Type':g[1].map(T).join(', '),'Skills':g[6].map(T).join(', '),'How to play':T(g[7]),'Why it helps':T(g[8]),'Source':T(g[11]||(LINK[g[10]]?LINK[g[10]][0]:'')),'Favorite':st.favs.includes(g[0])?'Yes':''}):({'游戏':g[0],'年龄':g[2]+'–'+g[3]+' 岁','人数':ppl(g),'类型':g[1].join('、'),'能力':g[6].join('、'),'玩法':g[7],'价值':g[8],'来源':g[11]||(LINK[g[10]]?LINK[g[10]][0]:''),'收藏':st.favs.includes(g[0])?'是':''}))));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-goto]');if(!a)return;e.preventDefault();const el=$('src-'+a.dataset.goto);if(!el)return;const d=el.closest('details');if(d)d.open=true;document.querySelectorAll('.r.flash').forEach(x=>x.classList.remove('flash'));el.classList.add('flash');el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 renderStatic();all();
 }
 </script>
