@@ -25,7 +25,8 @@ header .wrap{padding-top:22px;padding-bottom:18px;position:relative}
 .lang{position:absolute;top:14px;right:16px;font:600 14px/1 system-ui,sans-serif;padding:8px 12px;min-height:36px;border-radius:999px;border:1.5px solid rgba(59,44,34,.35);background:rgba(255,255,255,.45);color:#3b2c22;cursor:pointer}
 header h1{padding-right:64px}
 h1{font-size:clamp(32px,6vw,50px)}
-header p{margin:6px 0 0;max-width:60ch;font-size:16px}
+header p{margin:6px 0 0;max-width:34em;font-size:clamp(15px,1.6vw,18px);text-wrap:balance}
+header p .cl{display:inline-block}
 .ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px;align-items:end}
 .age{border:0;border-radius:18px 18px 6px 6px;padding:10px 6px 12px;cursor:pointer;background:rgba(255,250,242,.35);color:#3b2c22;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
 .age svg{width:100%;max-width:120px;height:auto}
@@ -408,6 +409,7 @@ const kid=(h,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50"
 function renderStatic(){
  document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=L('doc');
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
+ if(lang!=='en'){const ip=document.querySelector('[data-i=intro]');ip.innerHTML=L('intro').split(/(?<=，)/).map(x=>`<span class="cl">${esc(x)}</span>`).join('')}
  $('q').placeholder=L('qph');$('q').setAttribute('aria-label',L('qlabel'));
  $('lang').textContent=L('switch');$('lang').setAttribute('aria-label',L('switchLabel'));$('lang').lang=lang==='en'?'zh-CN':'en';
  $('ages').innerHTML=AGES.map(a=>`<button class="age" data-k="${a.k}" aria-pressed="false">${kid(a.h,a.sh)}<b>${T(a.label).replace(/^Ages /,'')}</b><span>${esc(T(a.sub))}</span></button>`).join('');
