@@ -21,7 +21,7 @@ The page is bilingual: tap **EN / 中文** in the top-right corner to switch bet
 ## Sources and honesty rules
 
 - Every developmental point is tagged with its source. Ages 2–5 mainly follow the **AAP *Caring for Your Baby and Young Child***. Ages 6–12 follow the **CDC**, **MedlinePlus** and the **Children's Hospital of Philadelphia**. China's Ministry of Education *Early Learning and Development Guidelines for Children Aged 3–6* is also used.
-- The Sources section lists **only sources actually cited on the page**, ordered by reference value. Each one shows what kind of source it is, why it is worth trusting, and what was taken from it.
+- The Sources section lists **only sources actually cited on the page**, ordered from most to least reliable within each group. Each one shows what kind of source it is, why it is worth trusting, and what was taken from it.
 - When several sources say the same thing, the most authoritative one is cited, and the others are shown as "Also in".
 - Games designed by AI are clearly labeled, for example "AI-generated using play-therapy principles: …", with a one-line summary of how each was designed.
 - Book content is paraphrased and summarized, not quoted at length.
