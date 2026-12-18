@@ -13,7 +13,7 @@ The page is bilingual: tap **EN / 中文** in the top-right corner to switch bet
 ## What's inside
 
 - **Four age groups**: 2–3, 4–5, 6–8 and 9–12.
-- **Development at each stage**: Piaget (cognitive), Erikson (psychosocial) and Li Meijin (psychological nurturing), plus milestones for movement, thinking, language and social-emotional growth. For ages 2–5 there are also warning signs that mean you should talk to a pediatrician.
+- **Development at each stage**: Piaget (cognitive) and Erikson (psychosocial), plus milestones for movement, thinking, language and social-emotional growth. For ages 2–5 there are also warning signs that mean you should talk to a pediatrician.
 - **How adults can help**: practical tips for each age, from parenting books.
 - **About 75 games and crafts**: childhood classics, games shared by parents, games from parenting books (Playful Parenting, The Whole-Brain Child, Montessori and more), crafts (paper fortune teller, pinwheel, masks, leaf tails, leaf labels) and original designs.
 - **Filters**: number of players (solo, parent and child, small group, big group), skills (gross motor, fine motor, thinking, language, math, emotions, social), type (fun, adventure, challenge, numbers, emotions, crafts) and source. There is also a search box, a "Pick one for me" random pick, and favorites.
